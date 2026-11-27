@@ -6,9 +6,18 @@ const app = express();
 
 const port = process.env.port || 3000;
 
-app.use(express.json()); //Middleware: allow express to read JSON requests bodies
+const categoryRoutes = require('./routes/categoryRoutes'); //Import routes for categories
+const productRoutes = require("./routes/productRoutes"); //Import routes for products
+const userRoutes = require("./routes/userRoutes"); //Import routes for users
+const loggerMiddleware = require("./middleware/loggerMiddleware");
 
-//This is the first route
+
+app.use(express.json()); //Middleware: allow express to read JSON requests bodies
+app.use(loggerMiddleware);
+app.use("/api/categories", categoryRoutes); //Middleware: use category routes
+app.use("/api/products", productRoutes); //Middleware: use product routes
+app.use("/api/users", userRoutes); //Middleware: use user routes
+
 app.get('/', (req, res) => {
     res.send({
         message: 'Hello my dear costumers! Welcome to our mini commercial API.',
