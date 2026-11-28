@@ -84,10 +84,41 @@ router.post("/", authMiddleware, roleMiddleware("admin"), async (req, res) => {
         } = req.body;
 
         //Validate rquired fields
-        if (!name || price === undefined || stock === undefined || !category_id) {
+        if (
+            typeof name !== "string" ||
+            name.trim() === "" ||
+            price === undefined ||
+            price < 0 ||
+            stock === undefined ||
+            category_id === undefined
+        ) {
             return res.status(400).json({
                 status: "error",
-                message: "Name, price, stock, and category_id are required"
+                message: "Name, price, stock and category_id are required or it is not valid value!"
+            });
+        }
+        //Validate stocks number
+        if (!Number.isInteger(stock) || stock < 0) {
+            return res.status(400).json({
+                status: "error",
+                message: "Stock must be a non-negative number!"
+            });
+        }
+        //Validate categoy_id
+        if (!Number.isInteger(category_id) || category_id <= 0){
+            return res.status(400).json({
+                status: "error",
+                message: "Category ID must be a positive integer!"
+            });
+        }
+        const [category] = await db.query(
+            "SELECT id FROM categories WHERE id =?",
+            [category_id]
+        );
+        if (category.length === 0){
+            return res.status(404).json({
+                status: "error",
+                message: "Category not found!"
             });
         }
 
@@ -124,7 +155,7 @@ router.post("/", authMiddleware, roleMiddleware("admin"), async (req, res) => {
 
         res.status(500).json({
             status: "error",
-            message: error.message
+            message: "Cannot create product!"
         });
     }
 });

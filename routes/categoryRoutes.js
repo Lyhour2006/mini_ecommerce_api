@@ -2,6 +2,8 @@ const express = require("express");
 const router = express.Router();
 
 const db = require("../config/database");
+const authMiddleware = require("../middleware/authMiddleware");
+const roleMiddleware = require("../middleware/roleMiddleware");
 
 // Get all categories
 router.get("/", async (req, res) => {
@@ -26,7 +28,7 @@ router.get("/", async (req, res) => {
 });
 
 // POST - Create a new category
-router.post("/", async (req, res) => {
+router.post("/", authMiddleware, roleMiddleware("admin"), async (req, res) => {
     try {
         const { name, description } = req.body;
         
@@ -62,7 +64,7 @@ router.post("/", async (req, res) => {
 });
 
 // PUT - Update a category by ID
-router.put("/:id", async (req, res) => {
+router.put("/:id", authMiddleware, roleMiddleware("admin"), async (req, res) => {
     try {
         const { id } = req.params;
         const { name, description } = req.body;
@@ -101,7 +103,7 @@ router.put("/:id", async (req, res) => {
 });
 
 // DELETE - Delete a category by ID
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", authMiddleware, roleMiddleware("admin"), async (req, res) => {
     try {
         const { id } = req.params;
 
@@ -126,7 +128,7 @@ router.delete("/:id", async (req, res) => {
 
         res.status(500).json({
             status: "error",
-            message : error.message
+            message : "Cannot delete the category...!"
         });
     }
 })
