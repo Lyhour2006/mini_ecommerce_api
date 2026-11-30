@@ -27,6 +27,42 @@ router.get("/", async (req, res) => {
     }
 });
 
+// GET - Get category by ID
+router.get("/:id", async(req, res) => {
+    try {
+        const { id } = req.params;
+        
+        if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
+            return res.status(400).json({
+                status: "error",
+                message: "Invalid category!"
+            });
+        }
+
+        const [category] = await db.query(
+            "SELECT * FROM categories WHERE id =?",
+            [id]
+        );
+
+        if (category.length === 0){
+            return res.status(404).json({
+                status: "error",
+                message: "Category not found"
+            });
+        }
+        return res.status(200).json({
+            status: "success",
+            data: category[0]
+        });
+    } catch (error) {
+        console.error("Get category error: ", error);
+        return res.status(500).json({
+            status: "error",
+            message: "Internal server error!"
+        });
+    }
+});
+
 // POST - Create a new category
 router.post("/", authMiddleware, roleMiddleware("admin"), async (req, res) => {
     try {
@@ -118,7 +154,6 @@ router.delete("/:id", authMiddleware, roleMiddleware("admin"), async (req, res) 
                 message: "Category not found"
             });
         }
-
         res.status(200).json({
             status: "success",
             message: "Category deleted successfully"

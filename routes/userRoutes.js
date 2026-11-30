@@ -7,6 +7,7 @@ const authMiddleware = require("../middleware/authMiddleware");
 
 // POST - Create a new user
 router.post("/register", async (req, res) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     try {
         const { name, email, password } = req.body;
 
@@ -22,6 +23,13 @@ router.post("/register", async (req, res) => {
             "SELECT * FROM users WHERE email = ?",
             [email]
         );
+
+        if (!emailRegex.test(email)) {
+            return res.status(400).json({
+                status: "error",
+                message: "Please provide a valid email address"
+            });
+}
 
         if (existingUser.length > 0) {
             return res.status(400).json({

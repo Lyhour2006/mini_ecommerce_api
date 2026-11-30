@@ -18,10 +18,17 @@ app.use("/api/categories", categoryRoutes); //Middleware: use category routes
 app.use("/api/products", productRoutes); //Middleware: use product routes
 app.use("/api/users", userRoutes); //Middleware: use user routes
 
+app.use((req, res) => {
+    res.status(404).json({
+        status: "error",
+        message: "Unknown route! Please try again."
+    });
+});
+
 app.get('/', (req, res) => {
     res.send({
-        message: 'Hello my dear costumers! Welcome to our mini commercial API.',
-        status: 'success'
+        status: 'success',
+        message: 'Hello my dear costumers! Welcome to our mini commercial API.'
     });
 });
 
